@@ -1,0 +1,158 @@
+{
+  "date": "2026-12-26",
+  "scope": "Локальная подготовка снимка и проба совместной работы до отправки. Отправку и удалённые проверки сверять по Git и GitHub.",
+  "branch": "codex/denis/parallel-start",
+  "mainAtStart": "75f4b74e98e66657c2450f475af9780913e5a0b8",
+  "appSnapshot": "8e94d77dc814d4ee2b5203838361b9b8e12458ca",
+  "toolsCommit": "0e30f2b11bca53849124200df30cc534b08aa2e2",
+  "environment": {
+    "os": "Windows 11",
+    "browser": "Microsoft Edge 159.0.4402.78",
+    "node": "24.15.0",
+    "npm": "11.12.1",
+    "git": "2.54.0.windows.1",
+    "browserData": "Вымышленные данные, отдельные профили. Настольный режим и имитация Pixel 7. Приёмку на телефонах не проводили."
+  },
+  "initial": {
+    "checks": "Формат, стиль, типы, 130 модульных проверок и сборка прошли. В браузере прошли 40 сценариев, два пропуска по условиям проекта.",
+    "network": "Прямые запросы к GitHub и реестру npm не прошли. Для получения отчётов использовано системное подключение без изменения постоянных настроек.",
+    "productionAudit": {
+      "exit": 0,
+      "total": 0
+    },
+    "fullAudit": {
+      "exit": 1,
+      "moderate": 11,
+      "critical": 1,
+      "total": 12,
+      "advisories": [
+        "GHSA-ghv9-86vm-4v8m",
+        "GHSA-m6qr-m48x-3xhh",
+        "GHSA-w3gc-668g-rf8f",
+        "GHSA-3g3m-2fjr-6pw4",
+        "GHSA-g3hv-75wg-m249",
+        "GHSA-c859-jr93-m5j4",
+        "GHSA-6jpm-p5cq-9q44"
+      ]
+    }
+  },
+  "tools": {
+    "decision": "Владелец поручил отдельный коммит, повторную проверку и отправку. Рабочие зависимости и правила аудита не менялись.",
+    "versions": {
+      "cross-spawn": "7.1.2",
+      "terser": "5.51.4",
+      "typescript-eslint": "8.77.0",
+      "workbox-build > glob": "14.0.9",
+      "glob > minimatch": "11.0.27",
+      "@typescript-eslint/typescript-estree > minimatch": "11.0.27"
+    },
+    "override": "Только для workbox-build 7.4.1 заменён диапазон glob ^11.0.1. При следующем обновлении проверить необходимость закрепления и состав автономной сборки.",
+    "install": "В отдельной чистой копии выполнена npm.cmd ci --no-fund --no-audit. Код 0. Оба аудита выполнены отдельно. Предупреждение об окончании поддержки eslint 9.39.5 остаётся. Проверенный каталог пакетов перенесён в рабочую папку. Прежняя связь с внешним каталогом сохранена отдельно, её цель не изменена.",
+    "lockSha256": "2c92ca20d6d685f80a10d16dea905a03b72f6022fc4b2e8922b0238cfd92f75b"
+  },
+  "appDirectory": "app/",
+  "checksAfterUpdate": [
+    {
+      "command": "npm.cmd audit --omit=dev --json",
+      "exit": 0,
+      "total": 0
+    },
+    {
+      "command": "npm.cmd audit --json",
+      "exit": 0,
+      "total": 0
+    },
+    {
+      "command": "npm.cmd run format:check",
+      "exit": 0
+    },
+    {
+      "command": "npm.cmd run lint",
+      "exit": 0
+    },
+    {
+      "command": "npm.cmd run typecheck",
+      "exit": 0
+    },
+    {
+      "command": "npm.cmd test",
+      "exit": 0,
+      "passed": 130
+    },
+    {
+      "command": "npm.cmd run build",
+      "exit": 0,
+      "result": "Все 15 файлов сборки совпали по SHA-256 с исходной сборкой. Для автономной работы подготовлено 17 записей."
+    },
+    {
+      "command": "npm.cmd ls glob minimatch cross-spawn terser typescript-eslint --depth=8",
+      "exit": 0
+    }
+  ],
+  "browserAfterUpdate": [
+    {
+      "command": "npm.cmd run test:browser -- --timeout=30000",
+      "location": "Отдельная копия",
+      "exit": 1,
+      "passed": 39,
+      "skipped": 2,
+      "failure": "Архив 100 МБ, 180 секунд. Уведомление перехватило нажатие отмены, кнопка исчезла. Причина нестабильности не установлена."
+    },
+    {
+      "command": "npm.cmd run test:browser -- --timeout=30000",
+      "location": "Рабочая папка",
+      "exit": 1,
+      "passed": 38,
+      "skipped": 2,
+      "result": "Архив 100 МБ прошёл. Дерево на компьютере заняло 2241 мс при пороге 2000, поиск в имитации телефона 609 мс при пороге 500."
+    },
+    {
+      "command": "npm.cmd run test:browser -- tests/timing.spec.ts --project=chromium --timeout=30000",
+      "exit": 1,
+      "result": "2021 мс при пороге 2000."
+    },
+    {
+      "command": "npm.cmd run test:browser -- tests/volume.spec.ts --project=mobile-chromium --timeout=30000",
+      "exit": 0,
+      "passed": 1,
+      "skipped": 1
+    },
+    {
+      "command": "npm.cmd run test:browser -- tests/timing.spec.ts --project=chromium --timeout=30000",
+      "exit": 0,
+      "passed": 1
+    }
+  ],
+  "browserCoverage": "40 разных сценариев прошли с учётом повторов. В общем прогоне не получен одновременный успех всех сценариев после обновления. Проверка 100 МБ выполняется только на компьютере, возврат из отдельного экрана карточки только в имитации телефона. Условия и пороги сохранены. Для повторов использованы отдельные каталоги вывода.",
+  "collaboration": "В изолированном учебном репозитории проверены две папки, две ветки от одной main, поимённое добавление, коммиты, отправка в местный репозиторий, сверка номеров, сравнение изменений и перенос обновлённой main во вторую ветку. Оба файла сохранены. Проверка не имитирует права доступа GitHub.",
+  "review": "Независимо проверены команды и порядок работы. Уточнены старт после принятия снимка, обновление установленных пакетов и разрешение на коммит при слиянии. Латиница в изменённых документах проверена отдельно.",
+  "rootChecks": [
+    {
+      "command": "node scripts/check-knowledge.mjs --self-test",
+      "exit": 0,
+      "passed": 33
+    },
+    {
+      "command": "node scripts/check-knowledge.mjs",
+      "exit": 0,
+      "errors": 0
+    },
+    {
+      "command": "Get-FileHash -Algorithm SHA256",
+      "scope": "research-data/fixtures/manifest.json",
+      "matched": 9
+    }
+  ],
+  "documentationCommitFiles": [
+    "AGENTS.md",
+    "README.md",
+    "knowledge/INDEX.md",
+    "knowledge/PARALLEL-CODEX.md",
+    "knowledge/collaboration.md",
+    "plans/2026-11-17-knowledge-navigation.md",
+    "research-data/README.md",
+    "research-data/parallel-work-2026-12-26.json",
+    "retrospectives/2026-12-26-parallel-work.md",
+    "retrospectives/INDEX.md"
+  ]
+}
