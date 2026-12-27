@@ -1,0 +1,72 @@
+{
+  "date": "2026-12-27",
+  "scope": "До отправки уточнённых инструкций и объединения ветки. Состояние запроса и основной ветки проверяется отдельно на GitHub.",
+  "sourceAtStart": "ce504ec8f89c2339643da9ba1bcf19f0951af7cb",
+  "mainAtStart": "75f4b74e98e66657c2450f475af9780913e5a0b8",
+  "environment": {
+    "os": "Windows 11",
+    "git": "2.54.0.windows.1",
+    "node": "24.15.0",
+    "npm": "11.12.1",
+    "edge": "159.0.4402.78"
+  },
+  "install": {
+    "source": "git clone --branch codex/denis/parallel-start https://github.com/TomashPetersen/rodoslovnaya.git rodoslovnaya",
+    "command": "npm.cmd ci",
+    "exit": 0,
+    "warning": "Установщик предупредил о завершении поддержки eslint 9.39.5. Версии пакетов не менялись.",
+    "test": "npm.cmd run dev",
+    "result": "На адресе http://127.0.0.1:5173/ в отдельном профиле Edge проверены «С кого начнем?», ввод вымышленного человека, «Сохранено в приложении». После остановки и повторного запуска на том же адресе и обновления страницы карточка осталась."
+  },
+  "git": {
+    "commands": [
+      "git clone --branch main https://github.com/TomashPetersen/rodoslovnaya.git rodoslovnaya",
+      "git switch main",
+      "git pull --ff-only origin main",
+      "git rev-parse HEAD origin/main",
+      "git switch --track origin/codex/denis/parallel-start",
+      "git pull --ff-only origin codex/denis/parallel-start",
+      "git rev-parse HEAD origin/codex/denis/parallel-start"
+    ],
+    "result": "Второй клон с GitHub. Все команды завершились с кодом 0. Для каждой ветки совпали оба идентификатора. На момент проверки обе ветки уже были актуальны."
+  },
+  "app": {
+    "directory": "app/",
+    "commands": {
+      "npm.cmd run format:check": 0,
+      "npm.cmd run lint": 0,
+      "npm.cmd run typecheck": 0,
+      "npm.cmd test": 0,
+      "npm.cmd run build": 0,
+      "npm.cmd audit --omit=dev --json": 0,
+      "npm.cmd audit --json": 0
+    },
+    "passed": 130,
+    "vulnerabilities": {
+      "production": 0,
+      "full": 0
+    },
+    "browser": [
+      {
+        "command": "npm.cmd run test:browser -- --timeout=30000",
+        "exit": 1,
+        "passed": 39,
+        "skipped": 2,
+        "failed": "В имитации телефона показ дерева из 80 карточек занял 2646 мс при пороге 2000 мс."
+      },
+      {
+        "command": "npm.cmd run test:browser -- tests/timing.spec.ts --project=mobile-chromium --timeout=30000",
+        "exit": 0,
+        "passed": 1
+      }
+    ],
+    "skips": "Проверка архива 100 МБ только на компьютере, возврат из отдельного экрана карточки только в имитации телефона."
+  },
+  "root": {
+    "node scripts/check-knowledge.mjs --self-test": "33/33",
+    "node scripts/check-knowledge.mjs": "Без ошибок",
+    "Get-FileHash -Algorithm SHA256": "Совпали все 9 файлов из research-data/fixtures/manifest.json"
+  },
+  "review": "Независимо проверены установка и работа с двух компьютеров. Исправлены устаревшие указания, разделены получение принятой версии и продолжение своей задачи.",
+  "limits": "Git, Node.js и Edge уже были установлены. Установщики системных программ, компьютер партнёра и настоящие телефоны не проверялись. Семейные данные не использовались."
+}

@@ -26,12 +26,47 @@
 Помимо исходного состава, в общий коммит входят корневой `README.md`, инструкция `knowledge/collaboration.md`, настройка `.github/workflows/checks.yml`, материалы размещения `knowledge/hosting.md`, `ops/` и их датированные журналы/разборы. Поименный состав фиксируется в журнале передачи; старый перечень 17 ноября не заменяет эту проверку.
 
 1. Проверить `git status --short`, `git branch --show-current`, `git log -1 --oneline`, `git remote -v`. Если история отсутствует, это ожидаемое состояние только до первого коммита. Не подставлять предполагаемый адрес GitHub.
-2. Из корня выполнить `node scripts/check-knowledge.mjs --self-test` и `node scripts/check-knowledge.mjs`.
-3. Из `app/` выполнить весь [набор проверок](../app/README.md#проверки-и-границы-поддержки), включая сборку перед браузером. Затем выполнить `npm.cmd audit` для всех зависимостей. Не запускать автоматическое обновление ради скрытия замечаний; зафиксировать затронутые пакеты и решение отдельно.
+2. Из корня выполните `node scripts/check-knowledge.mjs --self-test` и `node scripts/check-knowledge.mjs`. Затем [сверьте учебные файлы](#как-сверить-учебные-файлы).
+3. Из `app/` выполните весь [набор проверок](../app/README.md#проверки-и-границы-поддержки), включая сборку перед браузером и оба аудита. Запишите ошибки, затронутые пакеты и решение. Не обновляйте зависимости автоматически.
 4. Проверить точный будущий состав: `git ls-files --others --exclude-standard`, `git diff --check`, а после разрешенного добавления файлов - `git diff --cached --check`, `git diff --cached --stat` и содержимое подготовленных изменений. До первого коммита пустой `git diff` не означает отсутствие файлов: основные материалы еще не отслеживаются.
 5. Вручную проверить новые материалы на секреты, семейные сведения и сторонние исполняемые файлы. Просмотреть снимки. Выполнить отдельную языковую вычитку измененных Markdown-файлов и обновить датированный журнал подготовки.
 
 Незавершенная приемка телефонов остается явным ограничением продукта. Она не запрещает хранение проверенных исходников в репозитории, но не позволяет назвать приложение принятым на этих устройствах. Ошибки обязательных технических проверок нужно устранить или явно разрешить отдельным решением до отправки.
+
+### Как сверить учебные файлы
+
+Контрольная сумма позволяет проверить, что содержимое каждого учебного файла совпадает с описанием. Вставьте в PowerShell весь блок целиком из корня проекта. Успешная проверка выводит количество файлов без расхождений. При ошибке остановите подготовку и проверьте указанный файл. Не заменяйте ожидаемую сумму ради прохождения проверки.
+
+```powershell
+& {
+    $root = Get-Item -LiteralPath 'research-data/fixtures' -ErrorAction Stop
+    if ($root.Attributes -band [IO.FileAttributes]::ReparsePoint) {
+        throw 'Каталог данных не должен быть ссылкой'
+    }
+    $list = Get-Content -LiteralPath 'research-data/fixtures/manifest.json' -Raw -Encoding UTF8 |
+        ConvertFrom-Json -ErrorAction Stop
+    if ($list.files -isnot [pscustomobject]) { throw 'Нет списка файлов' }
+    $entries = @($list.files.PSObject.Properties)
+    if (!$entries.Count) { throw 'Пустой список файлов' }
+    foreach ($entry in $entries) {
+        if ($entry.Name -match '[/\\:]' -or $entry.Name -in @('', '.', '..')) {
+            throw 'Некорректное имя файла'
+        }
+        $path = Join-Path $root.FullName $entry.Name
+        $file = Get-Item -LiteralPath $path -ErrorAction Stop
+        if ($file.PSIsContainer -or ($file.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
+            throw "Нужен обычный файл $path"
+        }
+        $hash = (Get-FileHash -LiteralPath $path -Algorithm SHA256 -ErrorAction Stop).Hash
+        if ($entry.Value -notmatch '^[a-f0-9]{64}$' -or $hash -ne $entry.Value) {
+            throw "Не совпала контрольная сумма $path"
+        }
+    }
+    "Проверено файлов без расхождений: $($entries.Count)"
+}
+```
+
+Такую же сверку выполняет [проверка GitHub](../.github/workflows/checks.yml). Дальше перейдите к [проверкам приложения](../app/README.md#проверки-и-границы-поддержки).
 
 ## Внешнее действие
 
